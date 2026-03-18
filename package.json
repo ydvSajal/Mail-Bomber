@@ -1,0 +1,12 @@
+{
+  "name": "mailtest-pro",
+  "version": "1.0.0",
+  "description": "Test mail sender for mail sorting pipeline testing",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "nodemailer": "^6.9.9"
+  }
+}

@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MailTest Pro — Test Mail Sender</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0b0e1a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 16px;
+      background-image:
+        radial-gradient(ellipse at 20% 20%, rgba(99,102,241,0.1) 0%, transparent 45%),
+        radial-gradient(ellipse at 80% 80%, rgba(16,185,129,0.06) 0%, transparent 45%);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+    }
+
+    /* ── Header ─────────────────────────────────── */
+    .header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(99,102,241,0.15);
+      border: 1px solid rgba(99,102,241,0.35);
+      color: #818cf8;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 14px;
+      border-radius: 100px;
+      margin-bottom: 14px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    h1 {
+      font-size: clamp(26px, 5vw, 40px);
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff 0%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+    .subtitle {
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    /* ── Cards ──────────────────────────────────── */
+    .card {
+      background: #111827;
+      border: 1px solid #1f2d45;
+      border-radius: 18px;
+      padding: 26px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 30px rgba(0,0,0,0.45);
+    }
+    .card-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #64748b;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ── Form ───────────────────────────────────── */
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .field input {
+      width: 100%;
+      background: #1a2236;
+      border: 1px solid #1f2d45;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field input:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.18);
+    }
+    .field input::placeholder { color: #2d3d52; }
+
+    /* ── Category Tags ──────────────────────────── */
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #64748b;
+      margin-bottom: 10px;
+    }
+    .categories {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .cat-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #1a2236;
+      border: 1.5px solid #1f2d45;
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #94a3b8;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+    }
+    .cat-tag:hover {
+      border-color: #6366f1;
+      color: #e2e8f0;
+    }
+    .cat-tag.active {
+      background: rgba(99,102,241,0.18);
+      border-color: #6366f1;
+      color: #818cf8;
+      font-weight: 600;
+    }
+    .cat-tag:active { transform: scale(0.96); }
+
+    /* ── Selects ────────────────────────────────── */
+    .select-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 4px;
+    }
+    .field select {
+      width: 100%;
+      background: #1a2236;
+      border: 1px solid #1f2d45;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .field select:focus { border-color: #6366f1; }
+    .field select option { background: #1a2236; }
+
+    /* ── Note ───────────────────────────────────── */
+    .note {
+      background: rgba(16,185,129,0.08);
+      border: 1px solid rgba(16,185,129,0.25);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: #10b981;
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    /* ── Progress ───────────────────────────────── */
+    .progress-wrap {
+      display: none;
+      margin-bottom: 18px;
+    }
+    .progress-wrap.show { display: block; }
+    .progress-bar-bg {
+      background: #1a2236;
+      border-radius: 100px;
+      height: 8px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #6366f1, #10b981);
+      border-radius: 100px;
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+    .progress-label {
+      font-size: 12px;
+      color: #64748b;
+      text-align: center;
+    }
+
+    /* ── Send Button ────────────────────────────── */
+    #sendBtn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 20px rgba(99,102,241,0.35);
+      transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+      margin-bottom: 18px;
+    }
+    #sendBtn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(99,102,241,0.5);
+    }
+    #sendBtn:active:not(:disabled) { transform: translateY(0); }
+    #sendBtn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* ── Stats ──────────────────────────────────── */
+    .stats-row {
+      display: none;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .stats-row.show { display: grid; }
+    .stat-card {
+      background: #111827;
+      border: 1px solid #1f2d45;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+    .stat-val { font-size: 30px; font-weight: 800; }
+    .stat-val.green { color: #10b981; }
+    .stat-val.red   { color: #ef4444; }
+    .stat-val.yellow{ color: #f59e0b; }
+    .stat-lbl { font-size: 11px; color: #64748b; margin-top: 2px; }
+
+    /* ── Log ────────────────────────────────────── */
+    .log {
+      display: none;
+      background: #06090f;
+      border: 1px solid #1f2d45;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .log.show { display: block; }
+    .log-entry {
+      padding: 3px 0;
+      border-bottom: 1px solid #0d1320;
+      animation: fadeUp 0.25s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: none; }
+    }
+    .ts   { color: #2d3d52; margin-right: 8px; }
+    .c-ok   { color: #10b981; }
+    .c-err  { color: #ef4444; }
+    .c-info { color: #818cf8; }
+    .c-warn { color: #f59e0b; }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-thumb { background: #1f2d45; border-radius: 3px; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="badge">✉️ Mail Test Tool</div>
+    <h1>MailTest Pro</h1>
+    <p class="subtitle">Send realistic test emails to verify your mail sorting pipeline</p>
+  </div>
+
+  <!-- Note -->
+  <div class="note">
+    ✅ SMTP is pre-configured on the server. Just enter the recipient email and hit send!
+  </div>
+
+  <!-- Recipient Email -->
+  <div class="card">
+    <div class="card-title">📧 Recipient</div>
+    <div class="field">
+      <label>Send To (Test Inbox)</label>
+      <input id="to" type="email" placeholder="recipient@gmail.com" autofocus />
+    </div>
+  </div>
+
+  <!-- Mail Categories -->
+  <div class="card">
+    <div class="card-title">📬 Mail Categories</div>
+    <p class="section-label">Click to toggle — highlighted = included</p>
+    <div class="categories" id="catContainer">
+      <div class="cat-tag active" data-cat="otp">🔐 OTP Codes</div>
+      <div class="cat-tag active" data-cat="invoice">🧾 Invoices</div>
+      <div class="cat-tag active" data-cat="promo">🎉 Promotions</div>
+      <div class="cat-tag active" data-cat="alert">🚨 Security Alerts</div>
+      <div class="cat-tag active" data-cat="newsletter">📰 Newsletters</div>
+      <div class="cat-tag active" data-cat="order">📦 Order Updates</div>
+      <div class="cat-tag active" data-cat="meeting">📅 Meeting Invites</div>
+      <div class="cat-tag active" data-cat="social">👥 Social Notifs</div>
+      <div class="cat-tag active" data-cat="bank">🏦 Bank Alerts</div>
+      <div class="cat-tag active" data-cat="support">🎫 Support Tickets</div>
+    </div>
+
+    <div class="select-row">
+      <div class="field">
+        <label>Number of Emails</label>
+        <select id="count">
+          <option value="5">5 emails</option>
+          <option value="10" selected>10 emails</option>
+          <option value="20">20 emails</option>
+          <option value="50">50 emails</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Delay Between Sends</label>
+        <select id="delay">
+          <option value="0">No delay</option>
+          <option value="500" selected>500 ms</option>
+          <option value="1000">1 second</option>
+          <option value="2000">2 seconds</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-bar-bg"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="progress-label" id="progressLabel">Preparing…</div>
+  </div>
+
+  <!-- Send Button -->
+  <button id="sendBtn">🚀 Send Test Emails</button>
+
+  <!-- Stats -->
+  <div class="stats-row" id="statsRow">
+    <div class="stat-card">
+      <div class="stat-val green" id="statSent">0</div>
+      <div class="stat-lbl">Sent ✅</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val red" id="statFail">0</div>
+      <div class="stat-lbl">Failed ❌</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val yellow" id="statTotal">0</div>
+      <div class="stat-lbl">Total 📧</div>
+    </div>
+  </div>
+
+  <!-- Log -->
+  <div class="log" id="log"></div>
+
+</div>
+
+<script>
+// ── Category toggle ──────────────────────────────────────────
+document.getElementById('catContainer').addEventListener('click', function(e) {
+  var tag = e.target.closest('.cat-tag');
+  if (tag) tag.classList.toggle('active');
+});
+
+// ── Random helpers ───────────────────────────────────────────
+function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function randInt(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+function randOTP() { return String(randInt(100000, 999999)); }
+function randAmt() { return (Math.random() * 980 + 20).toFixed(2); }
+function randName() { return rand(['Alex Johnson','Maria Garcia','Priya Patel','Liam Chen','Aisha Khan','Noah Williams','Sam Taylor']); }
+function randCity() { return rand(['New York','London','Mumbai','Tokyo','Sydney','Berlin','Toronto','Dubai']); }
+function randDevice() { return rand(['iPhone 15 Pro','Samsung Galaxy S24','MacBook Pro','Windows PC','iPad Air']); }
+function randProduct() { return rand(['Premium Plan','Pro Subscription','Enterprise License','Starter Pack','Annual Bundle']); }
+function randApp() { return rand(['Instagram','LinkedIn','GitHub','Slack','Notion','Twitter/X','Dropbox']); }
+
+// ── Email templates ──────────────────────────────────────────
+var templates = {
+  otp: function() {
+    var code = randOTP();
+    return {
+      subject: 'Your verification code is ' + code + ' \u2014 expires in 10 min',
+      body: 'Hi,\n\nYour one-time password (OTP) is:\n\n    ' + code + '\n\nExpires in 10 minutes. Do NOT share this.\n\nIf you didn\'t request this, ignore this email.\n\n\u2014 Security Team'
+    };
+  },
+  invoice: function() {
+    var amt = randAmt();
+    var inv = 'INV-' + randInt(1000, 9999);
+    return {
+      subject: 'Invoice ' + inv + ' \u2014 $' + amt + ' due',
+      body: 'Hello,\n\nThank you for your purchase.\n\n  Invoice:  ' + inv + '\n  Product:  ' + randProduct() + '\n  Amount:   $' + amt + '\n  Due:      ' + new Date(Date.now() + 7*86400000).toDateString() + '\n\nPlease pay before the due date.\n\n\u2014 Billing Team'
+    };
+  },
+  promo: function() {
+    var pct = rand([10,15,20,25,30,40,50]);
+    return {
+      subject: '\uD83C\uDF89 Exclusive ' + pct + '% OFF just for you \u2014 Today only!',
+      body: 'Hey!\n\n\uD83D\uDD25 Get ' + pct + '% OFF on all ' + randProduct() + ' plans!\n\nUse code: SAVE' + pct + 'NOW at checkout.\n\n\u23F0 Offer expires in 24 hours!\n\nShop now \u2192 https://example.com/deals\n\n\u2014 Promotions Team'
+    };
+  },
+  alert: function() {
+    return {
+      subject: '\u26A0\uFE0F Security Alert: New sign-in on your account',
+      body: 'Hello,\n\nA new sign-in was detected:\n\n  Device:   ' + randDevice() + '\n  Location: ' + randCity() + '\n  Time:     ' + new Date().toUTCString() + '\n  IP:       ' + randInt(1,255) + '.' + randInt(1,255) + '.' + randInt(1,255) + '.' + randInt(1,255) + '\n\nNot you? Secure your account immediately.\n\u2014 Security Team'
+    };
+  },
+  newsletter: function() {
+    return {
+      subject: '\uD83D\uDCF0 Weekly Digest \u2014 ' + new Date().toLocaleDateString('en',{month:'long',day:'numeric'}),
+      body: 'Hi Reader,\n\nTop stories this week:\n\n1. \uD83E\uDD16 AI tools transforming email in 2025\n2. \uD83D\uDD10 5 ways to keep your inbox secure\n3. \uD83D\uDCC8 Productivity tips from top devs\n4. \uD83C\uDF0D Remote work trends this year\n5. \uD83D\uDCA1 Features you might have missed\n\nRead more \u2192 https://example.com/newsletter\n\n\u2014 Editorial Team'
+    };
+  },
+  order: function() {
+    var status = rand(['Shipped','Out for Delivery','Delivered','Processing','Confirmed']);
+    var orderId = '#ORD-' + randInt(100000, 999999);
+    return {
+      subject: '\uD83D\uDCE6 Order ' + orderId + ' \u2014 ' + status,
+      body: 'Hello,\n\nOrder update for ' + orderId + ':\n\n  Status:   ' + status + '\n  Item:     ' + rand(['Wireless Headphones','MacBook Stand','Mechanical Keyboard','USB-C Hub','Monitor Arm']) + '\n  Delivery: ' + new Date(Date.now() + randInt(1,5)*86400000).toDateString() + '\n\nTrack: https://example.com/track/' + orderId.replace('#','') + '\n\n\u2014 Order Team'
+    };
+  },
+  meeting: function() {
+    var d = new Date(Date.now() + randInt(1,7)*86400000);
+    var title = rand(['Team Sync','Project Review','Q1 Planning','1:1 Check-in','Sprint Demo']);
+    return {
+      subject: '\uD83D\uDCC5 Meeting: ' + title + ' \u2014 ' + d.toDateString(),
+      body: 'Hi,\n\n' + randName() + ' invited you to:\n\n  Title:    ' + title + '\n  Date:     ' + d.toDateString() + '\n  Time:     ' + randInt(9,17) + ':00\n  Duration: ' + rand(['30 min','1 hour','45 min']) + '\n  Link:     https://meet.example.com/' + Math.random().toString(36).slice(2,10) + '\n\nAgenda: Status updates, blockers, action items.\n\n\u2014 Calendar Bot'
+    };
+  },
+  social: function() {
+    return {
+      subject: randName() + ' mentioned you in a comment',
+      body: 'Hi,\n\n' + randName() + ' mentioned you on ' + randApp() + ':\n\n  "' + rand(['Great work on this!','Can you look at this?','Tagging you here!','Thanks for your help!','Check this out!']) + '"\n\nView \u2192 https://example.com/post/' + randInt(1000,9999) + '\n\n\u2014 Notifications Bot'
+    };
+  },
+  bank: function() {
+    var txDir = rand(['debited','credited']);
+    return {
+      subject: '\uD83C\uDFE6 ' + txDir.charAt(0).toUpperCase() + txDir.slice(1) + ': $' + randAmt() + ' \u2014 ' + new Date().toDateString(),
+      body: 'Dear Customer,\n\nTransaction recorded:\n\n  ID:       TXN' + randInt(1000000000, 9999999999) + '\n  Amount:   $' + randAmt() + '\n  Type:     ' + txDir + '\n  At:       ' + rand(['Amazon','Uber','Stripe','PayPal','Apple','Google']) + '\n  Time:     ' + new Date().toUTCString() + '\n\nNot you? Call 1-800-BANK-HELP immediately.\n\n\u2014 Bank Security'
+    };
+  },
+  support: function() {
+    var ticketId = '#TKT-' + randInt(10000, 99999);
+    var status = rand(['Opened','Updated','Resolved','Escalated']);
+    return {
+      subject: '\uD83C\uDFAB Support Ticket ' + ticketId + ' \u2014 ' + status,
+      body: 'Hello,\n\nYour ticket update:\n\n  Ticket:   ' + ticketId + '\n  Status:   ' + status + '\n  Issue:    ' + rand(['Login issue','Billing question','Feature request','Bug report']) + '\n  Priority: ' + rand(['Low','Medium','High','Critical']) + '\n  Agent:    ' + randName() + '\n\nView \u2192 https://support.example.com/' + ticketId.replace('#','') + '\n\n\u2014 Support Team'
+    };
+  }
+};
+
+// ── Append to log ────────────────────────────────────────────
+function addLog(msg, cls) {
+  var el = document.getElementById('log');
+  var ts = new Date().toLocaleTimeString();
+  var div = document.createElement('div');
+  div.className = 'log-entry';
+  div.innerHTML = '<span class="ts">[' + ts + ']</span><span class="' + cls + '">' + msg + '</span>';
+  el.appendChild(div);
+  el.scrollTop = el.scrollHeight;
+}
+
+// ── Sleep ────────────────────────────────────────────────────
+function sleep(ms) { return new Promise(function(r) { setTimeout(r, ms); }); }
+
+// ── Main send logic ──────────────────────────────────────────
+document.getElementById('sendBtn').addEventListener('click', async function() {
+  var to    = document.getElementById('to').value.trim();
+  var count = parseInt(document.getElementById('count').value) || 10;
+  var delay = parseInt(document.getElementById('delay').value) || 0;
+
+  if (!to) {
+    alert('Please enter a recipient email address!');
+    return;
+  }
+
+  var activeCats = Array.from(document.querySelectorAll('.cat-tag.active'))
+                       .map(function(el) { return el.getAttribute('data-cat'); });
+
+  if (activeCats.length === 0) {
+    alert('Please select at least one email category!');
+    return;
+  }
+
+  // Prepare UI
+  var btn = document.getElementById('sendBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Sending…';
+
+  document.getElementById('progressWrap').classList.add('show');
+  document.getElementById('statsRow').classList.add('show');
+  document.getElementById('log').classList.add('show');
+  document.getElementById('log').innerHTML = '';
+  document.getElementById('statTotal').textContent = count;
+
+  var sent = 0, failed = 0;
+
+  addLog('Starting: ' + count + ' emails \u2192 ' + to, 'c-info');
+
+  for (var i = 0; i < count; i++) {
+    var catKey = activeCats[i % activeCats.length];
+    var tmpl = templates[catKey]();
+
+    try {
+      var resp = await fetch('/api/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          to: to, subject: tmpl.subject, body: tmpl.body
+        })
+      });
+
+      var data = await resp.json().catch(function() { return {}; });
+
+      if (!resp.ok) throw new Error(data.error || ('HTTP ' + resp.status));
+
+      sent++;
+      addLog('[' + (i+1) + '/' + count + '] \u2705 ' + catKey.toUpperCase() + ' \u2192 ' + tmpl.subject.slice(0,55) + '...', 'c-ok');
+
+    } catch (err) {
+      failed++;
+      var msg = err.message || 'Unknown error';
+      addLog('[' + (i+1) + '/' + count + '] \u274C ' + catKey.toUpperCase() + ' \u2192 ' + msg, 'c-err');
+
+      if (i === 0) {
+        var hint = '';
+        if (msg.includes('fetch') || msg.toLowerCase().includes('failed to fetch') || msg.includes('ERR_')) {
+          hint = '\n\nThe server API is unavailable. Check your deployment.';
+        } else if (msg.includes('535') || msg.includes('auth') || msg.toLowerCase().includes('invalid login')) {
+          hint = '\n\nSMTP auth failed. Check the SMTP_USER and SMTP_PASS environment variables.';
+        } else if (msg.includes('ECONNREFUSED')) {
+          hint = '\n\nCould not connect to SMTP server. Check SMTP_HOST and SMTP_PORT env vars.';
+        } else if (msg.includes('environment variables')) {
+          hint = '\n\nSMTP env vars are not set. Add them in Vercel → Settings → Environment Variables.';
+        }
+        alert('Send failed: ' + msg + hint);
+      }
+    }
+
+    var pct = Math.round(((i + 1) / count) * 100);
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = (i + 1) + ' / ' + count + ' processed (' + pct + '%)';
+    document.getElementById('statSent').textContent = sent;
+    document.getElementById('statFail').textContent = failed;
+
+    if (delay > 0 && i < count - 1) await sleep(delay);
+  }
+
+  btn.disabled = false;
+  btn.textContent = '\u2705 Done! ' + sent + '/' + count + ' sent';
+  addLog('\u2500\u2500 Finished: ' + sent + ' sent, ' + failed + ' failed \u2500\u2500', sent === count ? 'c-ok' : 'c-warn');
+});
+</script>
+</body>
+</html>
