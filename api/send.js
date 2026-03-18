@@ -46,13 +46,30 @@ module.exports = async function handler(req, res) {
       tls: { rejectUnauthorized: false }
     });
 
-    // Send mail
+    // Build proper HTML email body
+    const htmlBody = `<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="margin:0;padding:20px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#333;background:#fff;">
+<div style="max-width:600px;margin:0 auto;">
+${text.split('\n').map(line => `<p style="margin:4px 0;">${line || '&nbsp;'}</p>`).join('\n')}
+</div>
+</body>
+</html>`;
+
+    // Send mail with proper headers to avoid spam
     const info = await transporter.sendMail({
-      from: `"Google" <${user}>`,
+      from: `"TOM" <${user}>`,
       to,
+      replyTo: user,
       subject,
       text,
-      html: `<pre style="font-family:sans-serif;white-space:pre-wrap;line-height:1.6">${text}</pre>`
+      html: htmlBody,
+      headers: {
+        'X-Priority': '3',
+        'X-Mailer': 'Nodemailer',
+        'MIME-Version': '1.0'
+      }
     });
 
     console.log(`✅ Sent: ${subject.substring(0, 50)}... → ${info.messageId}`);
